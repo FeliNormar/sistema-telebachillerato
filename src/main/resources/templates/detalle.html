@@ -1,0 +1,127 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <title>TEBA – Detalle Inscripción</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f9; }
+        nav { background: #7a1535; color: #fff; padding: 0 16px 0 0;
+              display: flex; align-items: center; height: 60px;
+              justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+        .nav-logo { height:60px;width:60px;background:#111;display:flex;
+                    align-items:center;justify-content:center;flex-shrink:0;margin-right:12px; }
+        .nav-logo img { height:52px;width:52px;object-fit:contain; }
+        .nav-brand { font-weight: 800; font-size: 1rem; line-height:1.2; }
+        .nav-brand small { display:block; font-size:.7rem; font-weight:400; opacity:.8; }
+        .btn-nav { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+                   color: #fff; padding: 6px 14px; border-radius: 6px;
+                   text-decoration: none; font-size: .85rem; }
+        .container { max-width: 800px; margin: 28px auto; padding: 0 16px 60px; }
+        h2 { font-size: 1.1rem; color: #7a1535; margin-bottom: 20px; }
+        .card { background: #fff; border-radius: 10px; padding: 20px 24px;
+                margin-bottom: 16px; box-shadow: 0 2px 8px rgba(0,0,0,.07); }
+        .card-title { font-size: .8rem; font-weight: 800; color: #7a1535;
+                      text-transform: uppercase; margin-bottom: 12px;
+                      border-bottom: 2px solid #f5e6ea; padding-bottom: 4px; }
+        .row { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 8px; }
+        .item { flex: 1; min-width: 180px; }
+        .item .lbl { font-size: .72rem; font-weight: 700; color: #888;
+                     text-transform: uppercase; }
+        .item .val { font-size: .9rem; color: #222; }
+    </style>
+</head>
+<body>
+<nav>
+    <div style="display:flex;align-items:center">
+        <div class="nav-logo">
+            <img th:src="@{/images/logo_teba.png}" alt="TEBAEV"/>
+        </div>
+        <div class="nav-brand">
+            Telebachillerato Nuevo Ixcatlán
+            <small>Detalle de Inscripción</small>
+        </div>
+    </div>
+    <div style="display:flex;gap:10px;align-items:center;padding-right:16px">
+        <a th:href="@{/inscripcion/{id}/pdf(id=${ins.id})}" class="btn-nav"
+           style="background:#c4973a;border-color:#c4973a">⬇ Guardar PDF</a>
+        <button onclick="imprimirPdf([[${ins.id}]])" class="btn-nav"
+                style="background:#6a1b9a;border-color:#6a1b9a;cursor:pointer">🖨 Imprimir</button>
+        <a th:href="@{/calificaciones/{id}(id=${ins.id})}" class="btn-nav"
+           style="background:#2e7d32;border-color:#2e7d32">📝 Calificaciones</a>
+        <a th:href="@{/dashboard}" class="btn-nav">← Volver</a>
+    </div>
+</nav>
+<div class="container">
+    <h2 th:text="${ins.nombreCompleto}"></h2>
+
+    <div class="card">
+        <div class="card-title">Identificación</div>
+        <div class="row">
+            <div class="item"><div class="lbl">CURP</div>
+                <div class="val" th:text="${ins.curp}"></div></div>
+            <div class="item"><div class="lbl">Semestre</div>
+                <div class="val" th:text="${ins.semestreACursar} + '°  Grupo ' + ${ins.grupo}"></div></div>
+            <div class="item"><div class="lbl">Tipo</div>
+                <div class="val" th:text="${ins.tipoAlumnoTele}"></div></div>
+            <div class="item"><div class="lbl">Fecha Registro</div>
+                <div class="val" th:text="${#temporals.format(ins.fechaRegistro,'dd/MM/yyyy HH:mm')}"></div></div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-title">Contacto</div>
+        <div class="row">
+            <div class="item"><div class="lbl">Teléfono</div>
+                <div class="val" th:text="${ins.telefono}"></div></div>
+            <div class="item"><div class="lbl">Correo</div>
+                <div class="val" th:text="${ins.correoElectronico}"></div></div>
+            <div class="item"><div class="lbl">Domicilio</div>
+                <div class="val" th:text="${ins.domicilio + ', ' + ins.localidadDomicilio}"></div></div>
+        </div>
+    </div>
+
+    <div class="card" th:if="${ins.datosMadre != null and ins.datosMadre.tienesDatos()}">
+        <div class="card-title">Madre / Tutora</div>
+        <div class="row">
+            <div class="item"><div class="lbl">Nombre</div>
+                <div class="val" th:text="${ins.datosMadre.nombre}"></div></div>
+            <div class="item"><div class="lbl">Teléfono</div>
+                <div class="val" th:text="${ins.datosMadre.telefono}"></div></div>
+            <div class="item"><div class="lbl">Ocupación</div>
+                <div class="val" th:text="${ins.datosMadre.ocupacion}"></div></div>
+        </div>
+    </div>
+
+    <div class="card" th:if="${ins.datosPadre != null and ins.datosPadre.tienesDatos()}">
+        <div class="card-title">Padre / Tutor</div>
+        <div class="row">
+            <div class="item"><div class="lbl">Nombre</div>
+                <div class="val" th:text="${ins.datosPadre.nombre}"></div></div>
+            <div class="item"><div class="lbl">Teléfono</div>
+                <div class="val" th:text="${ins.datosPadre.telefono}"></div></div>
+            <div class="item"><div class="lbl">Ocupación</div>
+                <div class="val" th:text="${ins.datosPadre.ocupacion}"></div></div>
+        </div>
+    </div>
+</div>
+
+<iframe id="pdfFrame" style="display:none"></iframe>
+<script>
+function imprimirPdf(id) {
+    const frame = document.getElementById('pdfFrame');
+    // Cargamos el PDF en el iframe; cuando carga, lanzamos print()
+    frame.onload = function() {
+        try {
+            frame.contentWindow.focus();
+            frame.contentWindow.print();
+        } catch(e) {
+            // Fallback: abrir en nueva pestaña para imprimir
+            window.open('/inscripcion/' + id + '/pdf', '_blank');
+        }
+    };
+    frame.src = '/inscripcion/' + id + '/pdf';
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,219 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <title>TEBA Nuevo Ixcatlán – Acceso</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* ── Barra superior con logo gobierno ── */
+        .topbar {
+            background: #fff;
+            padding: 10px 28px;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+        }
+        .topbar img {
+            height: 52px;
+            object-fit: contain;
+        }
+
+        /* ── Contenido centrado ── */
+        .main {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+        }
+
+        /* ── Tarjeta de login ── */
+        .card {
+            background: rgba(255, 255, 255, 0.96);
+            border-radius: 14px;
+            box-shadow: 0 12px 48px rgba(0,0,0,0.45);
+            padding: 40px 44px 36px;
+            width: 400px;
+            text-align: center;
+        }
+
+        .card-icon {
+            width: 64px;
+            height: 64px;
+            background: #0d3b72;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 14px;
+            font-size: 1.8rem;
+        }
+
+        .card h1 {
+            font-size: 1.05rem;
+            color: #7a1535;
+            font-weight: 800;
+            margin-bottom: 3px;
+            line-height: 1.3;
+        }
+        .card h2 {
+            font-size: 0.78rem;
+            color: #777;
+            font-weight: 400;
+            margin-bottom: 6px;
+        }
+        .clave {
+            display: inline-block;
+            background: #fdf0f4;
+            color: #9b1c4a;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 10px;
+            border-radius: 20px;
+            margin-bottom: 22px;
+        }
+
+        .divider { border: none; border-top: 1.5px solid #e3eaf5; margin: 0 0 22px; }
+
+        .alert {
+            border-radius: 8px;
+            padding: 10px 14px;
+            margin-bottom: 16px;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+        .alert-error   { background: #fdecea; color: #c62828; border-left: 4px solid #c62828; }
+        .alert-success { background: #e8f5e9; color: #2e7d32; border-left: 4px solid #2e7d32; }
+
+        label {
+            display: block;
+            text-align: left;
+            font-size: 0.8rem;
+            color: #444;
+            margin-bottom: 4px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+        }
+        input[type=text], input[type=password] {
+            width: 100%;
+            padding: 11px 14px;
+            border: 1.5px solid #ccd5e0;
+            border-radius: 8px;
+            font-size: 0.95rem;
+            margin-bottom: 16px;
+            outline: none;
+            transition: border-color .2s, box-shadow .2s;
+            background: #f8fafd;
+        }
+        input:focus {
+            border-color: #9b1c4a;
+            box-shadow: 0 0 0 3px rgba(155,28,74,.12);
+            background: #fff;
+        }
+
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background: #7a1535;
+            color: #fff;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: background .2s, transform .1s;
+            letter-spacing: .3px;
+        }
+        .btn-login:hover  { background: #9b1c4a; }
+        .btn-login:active { transform: scale(.98); }
+
+        .footer {
+            margin-top: 22px;
+            font-size: 0.7rem;
+            color: #aaa;
+            line-height: 1.6;
+        }
+        .footer strong { color: #888; }
+
+        /* ── Barra inferior ── */
+        .bottombar {
+            background: rgba(0,0,0,0.55);
+            color: rgba(255,255,255,0.7);
+            text-align: center;
+            font-size: 0.72rem;
+            padding: 8px 16px;
+            letter-spacing: .3px;
+        }
+    </style>
+</head>
+<body th:style="|background: linear-gradient(rgba(0,0,0,0.52),rgba(0,0,0,0.52)), url('@{/images/escuela_bg.jpg}') center center / cover no-repeat fixed;|">
+
+    <!-- Logo Gobierno de Veracruz -->
+    <div class="topbar">
+        <img th:src="@{/images/logo_veracruz.png}" alt="Gobierno del Estado de Veracruz 2024-2030"/>
+    </div>
+
+    <!-- Formulario de acceso -->
+    <div class="main">
+        <div class="card">
+
+            <div class="card-icon">
+                <img th:src="@{/images/logo_teba.png}" alt="TEBAEV"
+                     style="width:64px;height:64px;object-fit:contain;border-radius:50%;background:#111;padding:4px"/>
+            </div>
+            <h1>Telebachillerato<br>Nuevo Ixcatlán</h1>
+            <h2>Sistema de Inscripciones</h2>
+            <span class="clave">Clave: 30ETH0473K · Playa Vicente, Ver.</span>
+
+            <hr class="divider"/>
+
+            <div th:if="${param.error}" class="alert alert-error">
+                ⚠️ Usuario o contraseña incorrectos. Intenta de nuevo.
+            </div>
+            <div th:if="${param.logout}" class="alert alert-success">
+                ✔ Sesión cerrada correctamente.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <label for="username">Usuario</label>
+                <input type="text" id="username" name="username"
+                       placeholder="Ingresa tu usuario"
+                       autocomplete="username" required/>
+
+                <label for="password">Contraseña</label>
+                <input type="password" id="password" name="password"
+                       placeholder="••••••••"
+                       autocomplete="current-password" required/>
+
+                <button type="submit" class="btn-login">🔐 Entrar al Sistema</button>
+            </form>
+
+            <p class="footer">
+                <strong>SEV · TEBAEV</strong><br>
+                Ciclo Escolar 2024 – 2030 · Por Amor a Veracruz
+            </p>
+        </div>
+    </div>
+
+    <!-- Pie de página -->
+    <div class="bottombar">
+        Secretaría de Educación de Veracruz &nbsp;·&nbsp; Telebachillerato Nuevo Ixcatlán &nbsp;·&nbsp; 30ETH0473K
+    </div>
+
+<footer style="text-align:center;padding:14px 0 8px;font-size:.72rem;color:#aaa">
+    © 2026 Sistema de Inscripciones TEBA · Desarrollado por
+    <strong style="color:#7a1535">Felipe Norberto Marcelino</strong> · Ing. en Sistemas Computacionales
+</footer>
+</body>
+</html>

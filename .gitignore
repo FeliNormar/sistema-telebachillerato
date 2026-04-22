@@ -1,0 +1,54 @@
+# ── Maven ────────────────────────────────────────────────
+target/
+*.jar
+*.war
+*.ear
+
+# ── Base de datos (datos reales — NO subir) ───────────────
+data/
+*.mv.db
+*.lock.db
+*.trace.db
+
+# ── Logs ─────────────────────────────────────────────────
+*.log
+*.log.*.gz
+teba-app.log*
+run_output.txt
+boot_log.txt
+
+# ── Ejecutables y distribución (NO subir) ────────────────
+dist/
+dist-final/
+*.exe
+*.zip
+*.ico
+jpackage-input/
+jpackage-output/
+test-out.log
+test-err.log
+
+# ── Credenciales (NO subir NUNCA) ────────────────────────
+CREDENCIALES.txt
+*.credentials
+
+# ── IDE ──────────────────────────────────────────────────
+.vscode/
+.idea/
+*.iml
+*.iws
+*.ipr
+.classpath
+.project
+.settings/
+
+# ── OS ───────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ── Credenciales y configuración sensible ────────────────
+# application.properties se sube con valores de ejemplo
+# Ver application.properties.example
+.env
+*.env.local

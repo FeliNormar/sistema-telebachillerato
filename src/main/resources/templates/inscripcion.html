@@ -1,0 +1,1197 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <title>TEBA – Nueva Inscripción</title>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f9; color: #222; }
+
+        nav {
+            background: #7a1535; color: #fff; padding: 0 16px 0 0;
+            display: flex; align-items: center; height: 60px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+            justify-content: space-between;
+        }
+        .nav-logo { height:60px;width:60px;background:#111;display:flex;
+                    align-items:center;justify-content:center;flex-shrink:0;margin-right:12px; }
+        .nav-logo img { height:52px;width:52px;object-fit:contain; }
+        .nav-brand { font-weight: 800; font-size: 1rem; line-height:1.2; }
+        .nav-brand small { display:block; font-size:.7rem; font-weight:400; opacity:.8; }
+        .btn-nav {
+            background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+            color: #fff; padding: 6px 14px; border-radius: 6px; font-size: .85rem;
+            cursor: pointer; text-decoration: none; margin-right: 16px;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 28px 16px 60px; }
+
+        /* SECCIÓN */
+        .section {
+            background: #fff; border-radius: 10px; margin-bottom: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,.07); overflow: hidden;
+        }
+        .section-header {
+            background: #7a1535; color: #fff; padding: 10px 20px;
+            font-size: .9rem; font-weight: 700; letter-spacing: .3px;
+        }
+        .section-body { padding: 18px 20px; }
+
+        /* GRID */
+        .grid { display: grid; gap: 12px 16px; }
+        .g1 { grid-template-columns: 1fr; }
+        .g2 { grid-template-columns: 1fr 1fr; }
+        .g3 { grid-template-columns: 1fr 1fr 1fr; }
+        .g4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+        .span2 { grid-column: span 2; }
+        .span3 { grid-column: span 3; }
+        .span4 { grid-column: span 4; }
+
+        /* CAMPO */
+        .field label {
+            display: block; font-size: .78rem; font-weight: 700;
+            color: #444; margin-bottom: 5px; text-transform: uppercase;
+            letter-spacing: .3px;
+        }
+        .field input[type=text], .field input[type=email],
+        .field input[type=tel],  .field input[type=date],
+        .field select, .field textarea {
+            width: 100%; padding: 8px 12px; border: 1.5px solid #ccd5e0;
+            border-radius: 7px; font-size: .88rem; outline: none;
+            background: #fff; transition: border-color .2s;
+            text-transform: uppercase;
+        }
+        .field input:focus, .field select:focus { border-color: #9b1c4a; }
+        .field input[readonly] { background: #fdf5f7; color: #555; }
+
+        /* RADIO / CHECK */
+        .radio-group, .check-group { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 6px; }
+        .radio-group label, .check-group label {
+            display: flex; align-items: center; gap: 6px;
+            font-size: .85rem; font-weight: 500; color: #333;
+            cursor: pointer; text-transform: none; letter-spacing: 0;
+        }
+        .radio-group input, .check-group input { cursor: pointer; }
+
+        /* SEPARADOR DENTRO DE SECCIÓN */
+        .sub-header {
+            font-size: .8rem; font-weight: 800; color: #1565c0;
+            text-transform: uppercase; letter-spacing: .5px;
+            margin: 18px 0 10px; border-bottom: 2px solid #e3f0ff; padding-bottom: 4px;
+        }
+
+        /* ALERTA */
+        .alert { border-radius: 8px; padding: 12px 18px; margin-bottom: 20px; font-size: .9rem; }
+        .alert-error { background: #fdecea; color: #c62828; border: 1px solid #ef9a9a; }
+
+        /* BOTONES */
+        .form-actions { display: flex; gap: 12px; justify-content: flex-end; margin-top: 28px; }
+        .btn-primary {
+            background: #7a1535; color: #fff; border: none;
+            padding: 12px 32px; border-radius: 8px; font-size: .95rem;
+            font-weight: 700; cursor: pointer; transition: background .2s;
+        }
+        .btn-primary:hover { background: #9b1c4a; }
+        .btn-secondary {
+            background: #fff; color: #555; border: 1.5px solid #ccd5e0;
+            padding: 12px 24px; border-radius: 8px; font-size: .95rem;
+            cursor: pointer; text-decoration: none; font-weight: 600;
+        }
+
+        /* VALIDACIÓN */
+        .field input.invalid, .field select.invalid { border-color: #c62828 !important; background: #fff5f5; }
+        .field .msg-error { display:none; font-size:.75rem; color:#c62828; margin-top:3px; }
+        .field .msg-error.visible { display:block; }
+
+        @media (max-width: 600px) {
+            .g2, .g3, .g4 { grid-template-columns: 1fr; }
+            .span2, .span3, .span4 { grid-column: span 1; }
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div style="display:flex;align-items:center">
+        <div class="nav-logo">
+            <img th:src="@{/images/logo_teba.png}" alt="TEBAEV"/>
+        </div>
+        <div class="nav-brand">
+            Telebachillerato Nuevo Ixcatlán
+            <small>Nueva Inscripción</small>
+        </div>
+    </div>
+    <a th:href="@{/dashboard}" class="btn-nav">← Volver</a>
+</nav>
+
+<div class="container">
+
+    <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+
+    <form th:action="@{/inscripcion/nueva}" th:object="${request}" method="post">
+
+        <div th:if="${#fields.hasAnyErrors()}" class="alert alert-error">
+            Revisa los campos marcados en rojo.
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <!--  ENCABEZADO                                                -->
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <div class="section">
+            <div class="section-header">Datos del Plantel</div>
+            <div class="section-body">
+                <div class="grid g2">
+                    <div class="field">
+                        <label>Nombre del Plantel</label>
+                        <input type="text" value="Telebachillerato Nuevo Ixcatlán" readonly/>
+                    </div>
+                    <div class="field">
+                        <label>Clave y Turno</label>
+                        <div style="display:flex;gap:8px">
+                            <input type="text" value="30ETH0473K" readonly style="flex:1"/>
+                            <select th:field="*{turno}" style="flex:1">
+                                <option value="">-- Turno --</option>
+                                <option value="MAT">Matutino</option>
+                                <option value="VESP">Vespertino</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Localidad y Municipio de la Institución</label>
+                        <input type="text" value="Nuevo Ixcatlán, Playa Vicente" readonly/>
+                    </div>
+                    <div class="field">
+                        <label>Fecha</label>
+                        <input type="date" th:field="*{fecha}" required/>
+                    </div>
+                    <div class="field">
+                        <label>Año Escolar</label>
+                        <input type="text" th:field="*{anioEscolar}" placeholder="2024-2025"/>
+                    </div>
+                    <div class="field">
+                        <label>Folio de Arancel</label>
+                        <input type="text" th:field="*{folioArancelGeneral}"
+                               placeholder="Ej. A-2024-001"
+                               style="margin-bottom:10px"/>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px 16px">
+                            <div style="display:flex;align-items:center;gap:6px">
+                                <span style="font-size:.8rem;font-weight:700;min-width:18px">1°</span>
+                                <input type="text" th:field="*{folioArancel}"
+                                       style="width:100%;padding:6px 8px;border:1.5px solid #ccd5e0;border-radius:6px;font-size:.85rem"
+                                       placeholder="Folio 1°" oninput="actualizarObligatorios()"/>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px">
+                                <span style="font-size:.8rem;font-weight:700;min-width:18px">4°</span>
+                                <input type="text" th:field="*{folioArancel4}"
+                                       style="width:100%;padding:6px 8px;border:1.5px solid #ccd5e0;border-radius:6px;font-size:.85rem"
+                                       placeholder="Folio 4°"/>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px">
+                                <span style="font-size:.8rem;font-weight:700;min-width:18px">2°</span>
+                                <input type="text" th:field="*{folioArancel2}"
+                                       style="width:100%;padding:6px 8px;border:1.5px solid #ccd5e0;border-radius:6px;font-size:.85rem"
+                                       placeholder="Folio 2°"/>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px">
+                                <span style="font-size:.8rem;font-weight:700;min-width:18px">5°</span>
+                                <input type="text" th:field="*{folioArancel5}"
+                                       style="width:100%;padding:6px 8px;border:1.5px solid #ccd5e0;border-radius:6px;font-size:.85rem"
+                                       placeholder="Folio 5°"/>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px">
+                                <span style="font-size:.8rem;font-weight:700;min-width:18px">3°</span>
+                                <input type="text" th:field="*{folioArancel3}"
+                                       style="width:100%;padding:6px 8px;border:1.5px solid #ccd5e0;border-radius:6px;font-size:.85rem"
+                                       placeholder="Folio 3°"/>
+                            </div>
+                            <div style="display:flex;align-items:center;gap:6px">
+                                <span style="font-size:.8rem;font-weight:700;min-width:18px">6°</span>
+                                <input type="text" th:field="*{folioArancel6}"
+                                       style="width:100%;padding:6px 8px;border:1.5px solid #ccd5e0;border-radius:6px;font-size:.85rem"
+                                       placeholder="Folio 6°"/>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <!--  DATOS DEL SOLICITANTE                                     -->
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <div class="section">
+            <div class="section-header">Datos del Solicitante</div>
+            <div class="section-body">
+
+                <div class="grid g3">
+                    <div class="field span2">
+                        <label>Nombre(s) *</label>
+                        <input type="text" th:field="*{nombres}"
+                               th:class="${#fields.hasErrors('nombres')} ? 'error' : ''"
+                               required placeholder="NOMBRE(S)"/>
+                    </div>
+                    <div class="field">
+                        <label>Primer Apellido *</label>
+                        <input type="text" th:field="*{primerApellido}" required/>
+                    </div>
+                    <div class="field span2">
+                        <label>Segundo Apellido</label>
+                        <input type="text" th:field="*{segundoApellido}"/>
+                    </div>
+                    <div class="field">
+                        <label>CURP *</label>
+                        <input type="text" th:field="*{curp}" required id="curpAlumno"
+                               maxlength="18" class="mayus"
+                               placeholder="18 CARACTERES"
+                               oninput="this.value=this.value.toUpperCase()"
+                               onblur="validarCurp(this,'errCurpAlumno')"/>
+                        <span class="msg-error" id="errCurpAlumno">CURP inválida. Verifica el formato oficial.</span>
+                    </div>
+                </div>
+
+                <p class="sub-header">Lugar y Fecha de Nacimiento</p>
+                <div class="grid g4">
+                    <div class="field">
+                        <label>Localidad Nac.</label>
+                        <input type="text" th:field="*{localidadNacimiento}"/>
+                    </div>
+                    <div class="field">
+                        <label>Municipio Nac.</label>
+                        <input type="text" th:field="*{municipioNacimiento}"/>
+                    </div>
+                    <div class="field">
+                        <label>Estado</label>
+                        <input type="text" th:field="*{estadoNacimiento}" list="listaEstados"
+                               class="mayus" placeholder="VERACRUZ" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Fecha de Nacimiento</label>
+                        <input type="date" th:field="*{fechaNacimiento}" id="fechaNacAlumno"
+                               onchange="validarEdadAlumno(this)"/>
+                        <span class="msg-error" id="errFechaNacAlumno">El alumno debe tener al menos 13 años.</span>
+                    </div>
+                </div>
+
+                <div class="grid g4" style="margin-top:12px">
+                    <div class="field">
+                        <label>Tipo de Sangre</label>
+                        <select th:field="*{tipoSangre}">
+                            <option value="">--</option>
+                            <option value="A+">A+</option><option value="A-">A-</option>
+                            <option value="B+">B+</option><option value="B-">B-</option>
+                            <option value="AB+">AB+</option><option value="AB-">AB-</option>
+                            <option value="O+">O+</option><option value="O-">O-</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Lengua Materna</label>
+                        <input type="text" th:field="*{lenguaMaterna}" placeholder="Español / Náhuatl…"/>
+                    </div>
+                    <div class="field">
+                        <label>Nacionalidad</label>
+                        <div class="radio-group">
+                            <label><input type="radio" th:field="*{nacionalidad}" value="MEX"/> MEX</label>
+                            <label><input type="radio" th:field="*{nacionalidad}" value="OTRA"/> Otra</label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Sexo</label>
+                        <div class="radio-group">
+                            <label><input type="radio" th:field="*{sexo}" value="MASC"/> Masc.</label>
+                            <label><input type="radio" th:field="*{sexo}" value="FEM"/> Fem.</label>
+                        </div>
+                    </div>
+                </div>
+
+                <p class="sub-header">Domicilio</p>
+                <div class="grid g3">
+                    <div class="field">
+                        <label>Calle / Domicilio</label>
+                        <input type="text" th:field="*{domicilio}"/>
+                    </div>
+                    <div class="field">
+                        <label>Colonia</label>
+                        <input type="text" th:field="*{colonia}"/>
+                    </div>
+                    <div class="field">
+                        <label>Localidad</label>
+                        <input type="text" th:field="*{localidadDomicilio}" list="listaComunidades"
+                               onchange="autoCP(this)" placeholder="Seleccionar o escribir…" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Municipio</label>
+                        <input type="text" th:field="*{municipioDomicilio}" value="Playa Vicente" placeholder="Playa Vicente"/>
+                    </div>
+                    <div class="field">
+                        <label>Código Postal</label>
+                        <input type="text" id="cpField" th:field="*{codigoPostal}"
+                               maxlength="5" placeholder="Auto"/>
+                    </div>
+                    <div class="field">
+                        <label>Teléfono</label>
+                        <input type="tel" th:field="*{telefono}"/>
+                    </div>
+                    <div class="field span3">
+                        <label>Correo Electrónico</label>
+                        <input type="email" th:field="*{correoElectronico}"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <!--  DATOS DE SECUNDARIA                                       -->
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <div class="section">
+            <div class="section-header">Datos de Secundaria</div>
+            <div class="section-body">
+                <div class="grid g2">
+                    <div class="field">
+                        <label>Nombre del Plantel de Procedencia</label>
+                        <input type="text" th:field="*{plantelSecundaria}" list="listaSecundarias"
+                               placeholder="Seleccionar o escribir…" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Localidad y Municipio</label>
+                        <input type="text" th:field="*{localidadSecundaria}" list="listaLocalidadesMun"
+                               placeholder="Seleccionar o escribir…" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Tipo de Alumno</label>
+                        <div class="radio-group">
+                            <label><input type="radio" th:field="*{tipoAlumno}" value="CON_CERT"/> Con Certificado</label>
+                            <label><input type="radio" th:field="*{tipoAlumno}" value="FALTA_CERT"/> Falta Certificado</label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Modalidad</label>
+                        <div class="radio-group">
+                            <label><input type="radio" th:field="*{modalidadSec}" value="ESCOLARIZADA"/> Escolarizada</label>
+                            <label><input type="radio" th:field="*{modalidadSec}" value="IVEA"/> IVEA</label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Turno Secundaria</label>
+                        <div class="radio-group">
+                            <label><input type="radio" th:field="*{turnoSec}" value="MAT"/> Matutino</label>
+                            <label><input type="radio" th:field="*{turnoSec}" value="VESP"/> Vespertino</label>
+                            <label><input type="radio" th:field="*{turnoSec}" value="NOCT"/> Nocturno</label>
+                            <label><input type="radio" th:field="*{turnoSec}" value="ABIERTO"/> Abierto</label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Dependencia</label>
+                        <div class="radio-group">
+                            <label><input type="radio" th:field="*{dependenciaSec}" value="SEV"/> SEV</label>
+                            <label><input type="radio" th:field="*{dependenciaSec}" value="SEP"/> SEP</label>
+                            <label><input type="radio" th:field="*{dependenciaSec}" value="OTRO"/> Otro</label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Fecha de Conclusión</label>
+                        <input type="date" th:field="*{fechaConclusionSec}"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <!--  DATOS DE TELEBACHILLERATO                                 -->
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <div class="section">
+            <div class="section-header">Datos de Telebachillerato</div>
+            <div class="section-body">
+
+                <!-- Fila 1: Plantel de procedencia (aplica reinscripción / traslado) -->
+                <div class="grid g3">
+                    <div class="field span2">
+                        <label>Plantel de Procedencia <span style="font-weight:400;color:#aaa">(reinscripción / traslado)</span></label>
+                        <input type="text" th:field="*{plantelProcedencia}"
+                               placeholder="Nombre del plantel anterior"/>
+                    </div>
+                    <div class="field">
+                        <label>Clave del Plantel</label>
+                        <input type="text" th:field="*{claveProcedencia}"
+                               placeholder="Ej. 30ETH0001A"/>
+                    </div>
+                    <div class="field span2">
+                        <label>Localidad y Municipio del Plantel de Procedencia</label>
+                        <input type="text" th:field="*{localidadProcedencia}"
+                               placeholder="Ej. Nuevo Ixcatlán, Playa Vicente"/>
+                    </div>
+                    <div class="field">
+                        <label>Número de Control <span style="font-weight:400;color:#aaa">(reinscripción)</span></label>
+                        <input type="text" th:field="*{numeroControl}"
+                               placeholder="Número de control"/>
+                    </div>
+                </div>
+
+                <!-- Fila 2: Semestre, Grupo CFFE, Grupo -->
+                <div class="grid g3" style="margin-top:14px">
+                    <div class="field">
+                        <label>Semestre a Cursar <span id="semReq" style="color:#c62828">*</span></label>
+                        <select th:field="*{semestreACursar}" id="semestreACursar" onchange="actualizarObligatorios()">
+                            <option value="">-- --</option>
+                            <option value="1">1°</option>
+                            <option value="2">2°</option>
+                            <option value="3">3°</option>
+                            <option value="4">4°</option>
+                            <option value="5">5°</option>
+                            <option value="6">6°</option>
+                        </select>
+                        <span class="msg-error" id="errSemestre">Indica el semestre o llena el Folio de Arancel.</span>
+                    </div>
+                    <div class="field">
+                        <label>Grupo CFFE</label>
+                        <select th:field="*{grupoCffe}">
+                            <option value="">--</option>
+                            <option value="1">1</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="4">4</option>
+                        </select>
+                    </div>
+                    <div class="field">
+                        <label>Grupo</label>
+                        <select th:field="*{grupo}">
+                            <option value="">--</option>
+                            <option value="A">A</option><option value="B">B</option><option value="C">C</option>
+                            <option value="D">D</option><option value="E">E</option><option value="F">F</option>
+                            <option value="G">G</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Fila 3: Tipo de alumno + materias -->
+                <div class="grid g3" style="margin-top:14px">
+                    <div class="field span3">
+                        <label>Tipo de Alumno Telebachillerato</label>
+                        <div class="radio-group">
+                            <label><input type="radio" th:field="*{tipoAlumnoTele}" value="REGULAR"/> Regular</label>
+                            <label><input type="radio" th:field="*{tipoAlumnoTele}" value="IRREGULAR"/> Irregular</label>
+                            <label><input type="radio" th:field="*{tipoAlumnoTele}" value="REPETIDOR"/> Repetidor</label>
+                        </div>
+                    </div>
+                    <div class="field span2">
+                        <label>Materias Irregulares</label>
+                        <input type="text" th:field="*{materiasIrregular}"
+                               placeholder="Materias irregulares separadas por coma"/>
+                    </div>
+                    <div class="field">
+                        <label>Materias Repetidor</label>
+                        <input type="text" th:field="*{materiasRepetidor}"
+                               placeholder="Materias a repetir"/>
+                    </div>
+                    <div class="field span2">
+                        <label>Fecha Conclusión Tele <span style="font-weight:400;color:#aaa">(si aplica)</span></label>
+                        <input type="date" th:field="*{fechaConclusionTele}"/>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <!--  DATOS DE LA MADRE                                         -->
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <div class="section">
+            <div class="section-header">Datos de la Madre</div>
+            <div class="section-body">
+                <div class="grid g3">
+                    <div class="field span2">
+                        <label>Nombre Completo</label>
+                        <input type="text" th:field="*{madreNombre}"/>
+                    </div>
+                    <div class="field">
+                        <label>CURP</label>
+                        <input type="text" th:field="*{madreCurp}" maxlength="18"
+                               class="mayus" id="curpMadre"
+                               oninput="this.value=this.value.toUpperCase()"
+                               onblur="validarCurp(this,'errCurpMadre')"/>
+                        <span class="msg-error" id="errCurpMadre">CURP inválida. Verifica el formato oficial.</span>
+                    </div>
+                    <div class="field">
+                        <label>Fecha de Nacimiento</label>
+                        <input type="date" th:field="*{madreFechaNac}" id="fechaNacMadre"
+                               onchange="validarEdadPadre(this,'errFechaNacMadre')"/>
+                        <span class="msg-error" id="errFechaNacMadre">La madre debe tener al menos 27 años.</span>
+                    </div>
+                    <div class="field">
+                        <label>¿Es Tutora?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" th:field="*{madreEsTutor}" value="true"/> Sí</label>
+                            <label><input type="radio" th:field="*{madreEsTutor}" value="false"/> No</label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Estado Civil</label>
+                        <select th:field="*{madreEstadoCivil}">
+                            <option value="">--</option>
+                            <option value="Soltera">Soltera</option><option value="Casada">Casada</option>
+                            <option value="Divorciada">Divorciada</option><option value="Viuda">Viuda</option>
+                            <option value="Unión libre">Unión libre</option>
+                        </select>
+                    </div>
+                    <div class="field span2">
+                        <label>Domicilio</label>
+                        <input type="text" th:field="*{madreDomicilio}"/>
+                    </div>
+                    <div class="field">
+                        <label>Localidad</label>
+                        <input type="text" th:field="*{madreLocalidad}" list="listaComunidades"
+                               placeholder="Seleccionar o escribir…" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Municipio</label>
+                        <input type="text" th:field="*{madreMunicipio}" value="Playa Vicente" placeholder="Playa Vicente"/>
+                    </div>
+                    <div class="field">
+                        <label>Teléfono</label>
+                        <input type="tel" th:field="*{madreTelefono}"/>
+                    </div>
+                    <div class="field">
+                        <label>Entidad Federativa</label>
+                        <input type="text" th:field="*{madreEntidad}" list="listaEstados"
+                               class="mayus" placeholder="VERACRUZ" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Código Postal</label>
+                        <input type="text" th:field="*{madreCp}" maxlength="5"/>
+                    </div>
+                    <div class="field">
+                        <label>Ocupación</label>
+                        <input type="text" th:field="*{madreOcupacion}" list="listaOcupaciones"
+                               placeholder="Seleccionar o escribir…" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Nivel de Estudios</label>
+                        <input type="text" th:field="*{madreNivelEstudios}" list="listaNivelEstudios"
+                               placeholder="Seleccionar o escribir…" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Grado</label>
+                        <input type="text" th:field="*{madreGrado}" placeholder="ej. 6°"/>
+                    </div>
+                    <div class="field">
+                        <label>Sabe Leer y Escribir</label>
+                        <div class="radio-group">
+                            <label><input type="radio" th:field="*{madreSabeLeer}" value="true"/> Sí</label>
+                            <label><input type="radio" th:field="*{madreSabeLeer}" value="false"/> No</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <!--  DATOS DEL PADRE                                           -->
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <div class="section">
+            <div class="section-header">Datos del Padre</div>
+            <div class="section-body">
+                <div class="grid g3">
+                    <div class="field span2">
+                        <label>Nombre Completo</label>
+                        <input type="text" th:field="*{padreNombre}"/>
+                    </div>
+                    <div class="field">
+                        <label>CURP</label>
+                        <input type="text" th:field="*{padreCurp}" maxlength="18"
+                               class="mayus" id="curpPadre"
+                               oninput="this.value=this.value.toUpperCase()"
+                               onblur="validarCurp(this,'errCurpPadre')"/>
+                        <span class="msg-error" id="errCurpPadre">CURP inválida. Verifica el formato oficial.</span>
+                    </div>
+                    <div class="field">
+                        <label>Fecha de Nacimiento</label>
+                        <input type="date" th:field="*{padreFechaNac}" id="fechaNacPadre"
+                               onchange="validarEdadPadre(this,'errFechaNacPadre')"/>
+                        <span class="msg-error" id="errFechaNacPadre">El padre debe tener al menos 27 años.</span>
+                    </div>
+                    <div class="field">
+                        <label>¿Es Tutor?</label>
+                        <div class="radio-group">
+                            <label><input type="radio" th:field="*{padreEsTutor}" value="true"/> Sí</label>
+                            <label><input type="radio" th:field="*{padreEsTutor}" value="false"/> No</label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Estado Civil</label>
+                        <select th:field="*{padreEstadoCivil}">
+                            <option value="">--</option>
+                            <option value="Soltero">Soltero</option><option value="Casado">Casado</option>
+                            <option value="Divorciado">Divorciado</option><option value="Viudo">Viudo</option>
+                            <option value="Unión libre">Unión libre</option>
+                        </select>
+                    </div>
+                    <div class="field span2">
+                        <label>Domicilio</label>
+                        <input type="text" th:field="*{padreDomicilio}"/>
+                    </div>
+                    <div class="field">
+                        <label>Localidad</label>
+                        <input type="text" th:field="*{padreLocalidad}" list="listaComunidades"
+                               placeholder="Seleccionar o escribir…" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Municipio</label>
+                        <input type="text" th:field="*{padreMunicipio}" value="Playa Vicente" placeholder="Playa Vicente"/>
+                    </div>
+                    <div class="field">
+                        <label>Teléfono</label>
+                        <input type="tel" th:field="*{padreTelefono}"/>
+                    </div>
+                    <div class="field">
+                        <label>Entidad Federativa</label>
+                        <input type="text" th:field="*{padreEntidad}" list="listaEstados"
+                               class="mayus" placeholder="VERACRUZ" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Código Postal</label>
+                        <input type="text" th:field="*{padreCp}" maxlength="5"/>
+                    </div>
+                    <div class="field">
+                        <label>Ocupación</label>
+                        <input type="text" th:field="*{padreOcupacion}" list="listaOcupaciones"
+                               placeholder="Seleccionar o escribir…" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Nivel de Estudios</label>
+                        <input type="text" th:field="*{padreNivelEstudios}" list="listaNivelEstudios"
+                               placeholder="Seleccionar o escribir…" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Grado</label>
+                        <input type="text" th:field="*{padreGrado}" placeholder="ej. 6°"/>
+                    </div>
+                    <div class="field">
+                        <label>Sabe Leer y Escribir</label>
+                        <div class="radio-group">
+                            <label><input type="radio" th:field="*{padreSabeLeer}" value="true"/> Sí</label>
+                            <label><input type="radio" th:field="*{padreSabeLeer}" value="false"/> No</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <!--  DATOS DEL TUTOR                                           -->
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <div class="section">
+            <div class="section-header">Datos del Tutor (si es diferente a padre/madre)</div>
+            <div class="section-body">
+                <p style="font-size:.82rem;color:#666;margin-bottom:12px;">
+                    Solo llena esta sección si el tutor legal es una persona distinta al padre o la madre.
+                    Si el padre o la madre es el tutor, marca "¿Es Tutor? Sí" en su sección correspondiente.
+                </p>
+                <div class="grid g3">
+                    <div class="field span2">
+                        <label>Nombre Completo</label>
+                        <input type="text" th:field="*{tutorNombre}"/>
+                    </div>
+                    <div class="field">
+                        <label>CURP</label>
+                        <input type="text" th:field="*{tutorCurp}" maxlength="18"
+                               class="mayus" id="curpTutor"
+                               oninput="this.value=this.value.toUpperCase()"
+                               onblur="validarCurp(this,'errCurpTutor')"/>
+                        <span class="msg-error" id="errCurpTutor">CURP inválida. Verifica el formato oficial.</span>
+                    </div>
+                    <div class="field">
+                        <label>Fecha de Nacimiento</label>
+                        <input type="date" th:field="*{tutorFechaNac}"/>
+                    </div>
+                    <div class="field">
+                        <label>Sexo</label>
+                        <div class="radio-group">
+                            <label><input type="radio" th:field="*{tutorSexo}" value="MASC"/> Masc.</label>
+                            <label><input type="radio" th:field="*{tutorSexo}" value="FEM"/> Fem.</label>
+                        </div>
+                    </div>
+                    <div class="field">
+                        <label>Estado Civil</label>
+                        <select th:field="*{tutorEstadoCivil}">
+                            <option value="">--</option>
+                            <option value="Soltero">Soltero/a</option>
+                            <option value="Casado">Casado/a</option>
+                            <option value="Divorciado">Divorciado/a</option>
+                            <option value="Viudo">Viudo/a</option>
+                            <option value="Unión libre">Unión libre</option>
+                        </select>
+                    </div>
+                    <div class="field span2">
+                        <label>Domicilio</label>
+                        <input type="text" th:field="*{tutorDomicilio}"/>
+                    </div>
+                    <div class="field">
+                        <label>Localidad</label>
+                        <input type="text" th:field="*{tutorLocalidad}" list="listaComunidades"
+                               placeholder="Seleccionar o escribir…" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Municipio</label>
+                        <input type="text" th:field="*{tutorMunicipio}" value="Playa Vicente" placeholder="Playa Vicente"/>
+                    </div>
+                    <div class="field">
+                        <label>Entidad Federativa</label>
+                        <input type="text" th:field="*{tutorEntidad}" list="listaEstados"
+                               class="mayus" placeholder="VERACRUZ" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Teléfono</label>
+                        <input type="tel" th:field="*{tutorTelefono}"/>
+                    </div>
+                    <div class="field">
+                        <label>Código Postal</label>
+                        <input type="text" th:field="*{tutorCp}" maxlength="5"/>
+                    </div>
+                    <div class="field">
+                        <label>Ocupación</label>
+                        <input type="text" th:field="*{tutorOcupacion}" list="listaOcupaciones"
+                               placeholder="Seleccionar o escribir…" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Nivel de Estudios</label>
+                        <input type="text" th:field="*{tutorNivelEstudios}" list="listaNivelEstudios"
+                               placeholder="Seleccionar o escribir…" autocomplete="off"/>
+                    </div>
+                    <div class="field">
+                        <label>Grado</label>
+                        <input type="text" th:field="*{tutorGrado}" placeholder="ej. 6°"/>
+                    </div>
+                    <div class="field">
+                        <label>Sabe Leer y Escribir</label>
+                        <div class="radio-group">
+                            <label><input type="radio" th:field="*{tutorSabeLeer}" value="true"/> Sí</label>
+                            <label><input type="radio" th:field="*{tutorSabeLeer}" value="false"/> No</label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <!--  DOCUMENTOS                                                -->
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <div class="section">
+            <div class="section-header">Documentos Presentados</div>
+            <div class="section-body">
+                <div class="check-group" style="flex-direction:column;gap:8px">
+                    <label><input type="checkbox" th:field="*{docActaNacimiento}"/>
+                        Acta de Nacimiento original y 2 copias</label>
+                    <label><input type="checkbox" th:field="*{docCartaBuenaConducta}"/>
+                        Carta de Buena Conducta</label>
+                    <label><input type="checkbox" th:field="*{docCurp}"/>
+                        CURP y 2 copias</label>
+                    <label><input type="checkbox" th:field="*{docConstanciaLegalizada}"/>
+                        Constancia Legalizada original y 2 copias</label>
+                    <label><input type="checkbox" th:field="*{docCertificadoSecundaria}"/>
+                        Certificado de Secundaria completo original y 2 copias</label>
+                    <label><input type="checkbox" th:field="*{docFotografias}"/>
+                        Dos fotografías tamaño infantil B/N</label>
+                    <label><input type="checkbox" th:field="*{docCartaResponsiva}"/>
+                        Carta Responsiva</label>
+                </div>
+                <div class="field" style="margin-top:10px;max-width:400px">
+                    <label>Otros documentos</label>
+                    <input type="text" th:field="*{docOtros}"/>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <!--  BECAS                                                     -->
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <div class="section">
+            <div class="section-header">Becas del Alumno</div>
+            <div class="section-body">
+                <div class="check-group">
+                    <label><input type="checkbox" th:field="*{becaBenitoJuarez}"/> Benito Juárez</label>
+                    <label><input type="checkbox" th:field="*{becaExcelencia}"/> Excelencia (Becas Estatales)</label>
+                    <label><input type="checkbox" th:field="*{becaRitaCetina}"/> Rita Cetina Gutiérrez</label>
+                </div>
+                <div class="field" style="margin-top:10px;max-width:300px">
+                    <label>Otra beca</label>
+                    <input type="text" th:field="*{becaOtra}"/>
+                </div>
+            </div>
+        </div>
+
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <!--  DISCAPACIDADES                                            -->
+        <!-- ══════════════════════════════════════════════════════════ -->
+        <div class="section">
+            <div class="section-header">Discapacidades y Condiciones Específicas</div>
+            <div class="section-body">
+                <div class="check-group" style="flex-direction:column;gap:8px">
+                    <label><input type="checkbox" th:field="*{discAprendizaje}"/> Problemas de Aprendizaje*</label>
+                    <label><input type="checkbox" th:field="*{discLenguaje}"/> Problemas de Lenguaje y Comunicación*</label>
+                    <label><input type="checkbox" th:field="*{discConducta}"/> Problemas de Conducta / Conductas Antisociales*</label>
+                    <label><input type="checkbox" th:field="*{discIntelectual}"/> Discapacidad Intelectual*</label>
+                    <label><input type="checkbox" th:field="*{discMotriz}"/> Discapacidad Motriz*</label>
+                    <label><input type="checkbox" th:field="*{discVisual}"/> Discapacidad Visual*</label>
+                    <label><input type="checkbox" th:field="*{discAuditiva}"/> Discapacidad Auditiva*</label>
+                    <label><input type="checkbox" th:field="*{discPsicosocial}"/> Discapacidad Psicosocial*</label>
+                    <label><input type="checkbox" th:field="*{discTea}"/> Trastorno del Espectro Autista (TEA)*</label>
+                    <label><input type="checkbox" th:field="*{discTdah}"/> TDAH*</label>
+                </div>
+                <div class="field" style="margin-top:10px;max-width:400px">
+                    <label>Otra condición</label>
+                    <input type="text" th:field="*{discOtra}"/>
+                </div>
+                <p style="margin-top:8px;font-size:.78rem;color:#666">
+                    * Adjuntar diagnóstico de institución de salud pública o especialista médico.
+                </p>
+            </div>
+        </div>
+
+        <!-- BOTONES -->
+        <div class="form-actions">
+            <a th:href="@{/dashboard}" class="btn-secondary">Cancelar</a>
+            <button type="submit" class="btn-primary">💾 Guardar y Generar PDF</button>
+        </div>
+    </form>
+</div>
+
+<datalist id="listaComunidades">
+    <option value="NUEVO IXCATLÁN"/>
+    <option value="RAYA CARACOL"/>
+    <option value="VEGA DEL JOVAL"/>
+    <option value="ARROYO LEÓN"/>
+    <option value="ANDRÉS GÓMEZ ALEMÁN"/>
+    <option value="AGUA FRÍA"/>
+</datalist>
+
+<datalist id="listaLocalidadesMun">
+    <option value="NUEVO IXCATLÁN, PLAYA VICENTE"/>
+    <option value="RAYA CARACOL, PLAYA VICENTE"/>
+    <option value="VEGA DEL JOVAL, PLAYA VICENTE"/>
+    <option value="ARROYO LEÓN, PLAYA VICENTE"/>
+    <option value="ANDRÉS GÓMEZ ALEMÁN, PLAYA VICENTE"/>
+    <option value="AGUA FRÍA, PLAYA VICENTE"/>
+</datalist>
+
+<datalist id="listaOcupaciones">
+    <option value="AMA DE CASA"/>
+    <option value="CAMPESINO/A"/>
+    <option value="JORNALERO/A"/>
+    <option value="COMERCIANTE"/>
+    <option value="ARTESANO/A"/>
+    <option value="ALBAÑIL"/>
+    <option value="CHOFER"/>
+    <option value="EMPLEADO/A"/>
+    <option value="OBRERO/A"/>
+    <option value="TÉCNICO/A"/>
+    <option value="ENFERMERO/A"/>
+    <option value="MAESTRO/A"/>
+    <option value="MÉDICO/A"/>
+    <option value="CONTADOR/A"/>
+    <option value="ABOGADO/A"/>
+    <option value="INGENIERO/A"/>
+</datalist>
+
+<datalist id="listaNivelEstudios">
+    <option value="NO ESTUDIÓ"/>
+    <option value="PRIMARIA TRUNCA"/>
+    <option value="PRIMARIA COMPLETA"/>
+    <option value="SECUNDARIA TRUNCA"/>
+    <option value="SECUNDARIA COMPLETA"/>
+    <option value="BACHILLERATO TRUNCO"/>
+    <option value="BACHILLERATO COMPLETO"/>
+    <option value="CARRERA TÉCNICA"/>
+    <option value="LICENCIATURA TRUNCA"/>
+    <option value="LICENCIATURA COMPLETA"/>
+    <option value="POSGRADO"/>
+</datalist>
+
+<datalist id="listaSecundarias">
+    <option value='TELESECUNDARIA "CULTURA Y PROGRESO"'/>
+    <option value='TELESECUNDARIA "NICOLÁS BRAVO"'/>
+    <option value='TELESECUNDARIA "BENITO JUÁREZ"'/>
+</datalist>
+
+<datalist id="listaEstados">
+    <option value="AGUASCALIENTES"/>
+    <option value="BAJA CALIFORNIA"/>
+    <option value="BAJA CALIFORNIA SUR"/>
+    <option value="CAMPECHE"/>
+    <option value="CHIAPAS"/>
+    <option value="CHIHUAHUA"/>
+    <option value="CIUDAD DE MÉXICO"/>
+    <option value="COAHUILA"/>
+    <option value="COLIMA"/>
+    <option value="DURANGO"/>
+    <option value="ESTADO DE MÉXICO"/>
+    <option value="GUANAJUATO"/>
+    <option value="GUERRERO"/>
+    <option value="HIDALGO"/>
+    <option value="JALISCO"/>
+    <option value="MICHOACÁN"/>
+    <option value="MORELOS"/>
+    <option value="NAYARIT"/>
+    <option value="NUEVO LEÓN"/>
+    <option value="OAXACA"/>
+    <option value="PUEBLA"/>
+    <option value="QUERÉTARO"/>
+    <option value="QUINTANA ROO"/>
+    <option value="SAN LUIS POTOSÍ"/>
+    <option value="SINALOA"/>
+    <option value="SONORA"/>
+    <option value="TABASCO"/>
+    <option value="TAMAULIPAS"/>
+    <option value="TLAXCALA"/>
+    <option value="VERACRUZ"/>
+    <option value="YUCATÁN"/>
+    <option value="ZACATECAS"/>
+</datalist>
+
+<script>
+// ── MAYÚSCULAS automáticas en todos los campos .mayus ──────────────
+document.addEventListener('DOMContentLoaded', function() {
+    // Aplicar mayúsculas a todos los inputs de texto y datalist
+    document.querySelectorAll('input[type=text], input[type=email], input[type=tel], textarea').forEach(function(el) {
+        el.addEventListener('input', function() {
+            const pos = this.selectionStart;
+            this.value = this.value.toUpperCase();
+            try { this.setSelectionRange(pos, pos); } catch(e) {}
+        });
+    });
+});
+
+// ── CP automático por localidad ────────────────────────────────────
+const CP_MAP = {
+    'NUEVO IXCATLÁN':   '95628',
+    'RAYA CARACOL':     '95628',
+    'VEGA DEL JOVAL':   '95628',
+    'ARROYO LEÓN':      '95628',
+    'ANDRÉS GÓMEZ ALEMÁN': '95629',
+    'AGUA FRÍA':        '95629'
+};
+function autoCP(inp) {
+    const cp = CP_MAP[inp.value.toUpperCase()];
+    if (cp) document.getElementById('cpField').value = cp;
+}
+
+// ── VALIDACIÓN CURP (formato oficial México) ───────────────────────
+// Patrón: 4 letras + 6 dígitos fecha + H/M + 2 letras estado + 3 letras + 1 dígito/letra + 1 dígito
+const CURP_REGEX = /^[A-Z]{4}\d{6}[HM](AS|BC|BS|CC|CL|CM|CS|CH|DF|DG|GT|GR|HG|JC|MC|MN|MS|NT|NL|OC|PL|QT|QR|SP|SL|SR|TC|TS|TL|VZ|YN|ZS|NE)[B-DF-HJ-NP-TV-Z]{3}[A-Z\d]\d$/;
+
+function validarCurp(inp, errId) {
+    const val = inp.value.trim().toUpperCase();
+    const err = document.getElementById(errId);
+    if (val.length === 0) { // vacío = no obligatorio para padres
+        inp.classList.remove('invalid');
+        err.classList.remove('visible');
+        return true;
+    }
+    const ok = CURP_REGEX.test(val);
+    inp.classList.toggle('invalid', !ok);
+    err.classList.toggle('visible', !ok);
+    return ok;
+}
+
+// ── VALIDACIÓN EDAD ALUMNO (mínimo 13 años) ────────────────────────
+function validarEdadAlumno(inp) {
+    const err = document.getElementById('errFechaNacAlumno');
+    if (!inp.value) { inp.classList.remove('invalid'); err.classList.remove('visible'); return true; }
+    const nac = new Date(inp.value);
+    const hoy = new Date();
+    let edad = hoy.getFullYear() - nac.getFullYear();
+    const m = hoy.getMonth() - nac.getMonth();
+    if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+    const ok = edad >= 13;
+    inp.classList.toggle('invalid', !ok);
+    err.classList.toggle('visible', !ok);
+    return ok;
+}
+
+// ── VALIDACIÓN EDAD PADRE/MADRE/TUTOR (mínimo 27 años) ────────────
+function validarEdadPadre(inp, errId) {
+    const err = document.getElementById(errId);
+    if (!inp.value) { inp.classList.remove('invalid'); err.classList.remove('visible'); return true; }
+    const nac = new Date(inp.value);
+    const hoy = new Date();
+    let edad = hoy.getFullYear() - nac.getFullYear();
+    const m = hoy.getMonth() - nac.getMonth();
+    if (m < 0 || (m === 0 && hoy.getDate() < nac.getDate())) edad--;
+    const ok = edad >= 27;
+    inp.classList.toggle('invalid', !ok);
+    err.classList.toggle('visible', !ok);
+    return ok;
+}
+
+// ── AUTOCOMPLETAR TUTOR desde madre o padre ───────────────────────
+function sincronizarTutor() {
+    const madreSi = document.querySelector('input[name="madreEsTutor"][value="true"]');
+    const padreSi = document.querySelector('input[name="padreEsTutor"][value="true"]');
+
+    if (madreSi && madreSi.checked) {
+        copiarAlTutor('madre');
+    } else if (padreSi && padreSi.checked) {
+        copiarAlTutor('padre');
+    } else {
+        // Ninguno es tutor — limpiar sección tutor para llenado manual
+        limpiarTutor();
+    }
+}
+
+function copiarAlTutor(origen) {
+    // Mapa: sufijo del campo → name en madre/padre → name en tutor
+    const mapa = [
+        ['Nombre',       origen + 'Nombre',       'tutorNombre'],
+        ['Curp',         origen + 'Curp',          'tutorCurp'],
+        ['FechaNac',     origen + 'FechaNac',      'tutorFechaNac'],
+        ['EstadoCivil',  origen + 'EstadoCivil',   'tutorEstadoCivil'],
+        ['Domicilio',    origen + 'Domicilio',     'tutorDomicilio'],
+        ['Localidad',    origen + 'Localidad',     'tutorLocalidad'],
+        ['Municipio',    origen + 'Municipio',     'tutorMunicipio'],
+        ['Entidad',      origen + 'Entidad',       'tutorEntidad'],
+        ['Telefono',     origen + 'Telefono',      'tutorTelefono'],
+        ['Cp',           origen + 'Cp',            'tutorCp'],
+        ['Ocupacion',    origen + 'Ocupacion',     'tutorOcupacion'],
+        ['NivelEstudios',origen + 'NivelEstudios', 'tutorNivelEstudios'],
+        ['Grado',        origen + 'Grado',         'tutorGrado']
+    ];
+    mapa.forEach(function([, srcName, dstName]) {
+        const src = document.querySelector('[name="' + srcName + '"]');
+        const dst = document.querySelector('[name="' + dstName + '"]');
+        if (src && dst) {
+            dst.value = src.value;
+            dst.readOnly = true;
+            dst.style.background = '#f5f0f2';
+        }
+    });
+    // Sexo (radio)
+    const srcSexo = document.querySelector('[name="' + origen + 'Sexo"]:checked');
+    if (srcSexo) {
+        const dstSexo = document.querySelector('[name="tutorSexo"][value="' + srcSexo.value + '"]');
+        if (dstSexo) dstSexo.checked = true;
+    }
+    // Sabe leer (radio)
+    const srcLeer = document.querySelector('[name="' + origen + 'SabeLeer"]:checked');
+    if (srcLeer) {
+        const dstLeer = document.querySelector('[name="tutorSabeLeer"][value="' + srcLeer.value + '"]');
+        if (dstLeer) dstLeer.checked = true;
+    }
+}
+
+function limpiarTutor() {
+    const nombres = ['tutorNombre','tutorCurp','tutorFechaNac','tutorEstadoCivil',
+                     'tutorDomicilio','tutorLocalidad','tutorMunicipio','tutorEntidad',
+                     'tutorTelefono','tutorCp','tutorOcupacion','tutorNivelEstudios','tutorGrado'];
+    nombres.forEach(function(name) {
+        const dst = document.querySelector('[name="' + name + '"]');
+        if (dst) {
+            dst.value = '';
+            dst.readOnly = false;
+            dst.style.background = '';
+        }
+    });
+}
+
+// Escuchar cambios en los radios de madre y padre
+document.addEventListener('DOMContentLoaded', function() {
+    document.querySelectorAll('[name="madreEsTutor"], [name="padreEsTutor"]').forEach(function(radio) {
+        radio.addEventListener('change', function() {
+            // Si se marca "Sí" en uno, desmarcar "Sí" en el otro
+            if (this.value === 'true' && this.checked) {
+                const otro = this.name === 'madreEsTutor' ? 'padreEsTutor' : 'madreEsTutor';
+                const otroSi = document.querySelector('[name="' + otro + '"][value="true"]');
+                const otroNo = document.querySelector('[name="' + otro + '"][value="false"]');
+                if (otroSi) otroSi.checked = false;
+                if (otroNo) otroNo.checked = true;
+            }
+            sincronizarTutor();
+        });
+    });
+});
+// Si se llena cualquier folio → semestre no obligatorio
+// Si se llena semestre → folios no obligatorios
+// Al menos uno de los dos grupos debe estar lleno
+function tieneFolio() {
+    const ids = ['folioArancel'];
+    return ids.some(id => {
+        const el = document.getElementById(id);
+        return el && el.value.trim() !== '';
+    });
+}
+function tieneSemestre() {
+    const sel = document.getElementById('semestreACursar');
+    return sel && sel.value !== '';
+}
+function actualizarObligatorios() {
+    const folio = tieneFolio();
+    const sem   = tieneSemestre();
+    const semSel = document.getElementById('semestreACursar');
+    const semReq = document.getElementById('semReq');
+    const errSem = document.getElementById('errSemestre');
+
+    // Si hay folio → semestre opcional (quitar borde rojo si lo tenía)
+    if (folio) {
+        semSel.classList.remove('invalid');
+        if (errSem) errSem.classList.remove('visible');
+        if (semReq) semReq.style.display = 'none';
+    } else {
+        if (semReq) semReq.style.display = '';
+    }
+}
+
+// Inicializar al cargar
+document.addEventListener('DOMContentLoaded', actualizarObligatorios);
+document.querySelector('form').addEventListener('submit', function(e) {
+    let valido = true;
+
+    // ── Validación cruzada: folio O semestre — al menos uno ──────────
+    const folio = tieneFolio();
+    const sem   = tieneSemestre();
+    const semSel = document.getElementById('semestreACursar');
+    const errSem = document.getElementById('errSemestre');
+    if (!folio && !sem) {
+        semSel.classList.add('invalid');
+        if (errSem) errSem.classList.add('visible');
+        valido = false;
+    } else {
+        semSel.classList.remove('invalid');
+        if (errSem) errSem.classList.remove('visible');
+    }
+
+    // Fecha nacimiento alumno
+    const fna = document.getElementById('fechaNacAlumno');
+    if (fna && fna.value && !validarEdadAlumno(fna)) valido = false;
+
+    // Fecha nacimiento madre
+    const fnm = document.getElementById('fechaNacMadre');
+    if (fnm && fnm.value && !validarEdadPadre(fnm, 'errFechaNacMadre')) valido = false;
+
+    // Fecha nacimiento padre
+    const fnp = document.getElementById('fechaNacPadre');
+    if (fnp && fnp.value && !validarEdadPadre(fnp, 'errFechaNacPadre')) valido = false;
+
+    // CURP alumno (obligatoria)
+    const ca = document.getElementById('curpAlumno');
+    if (ca && ca.value && !validarCurp(ca, 'errCurpAlumno')) valido = false;
+
+    // CURP madre (opcional)
+    const cm = document.getElementById('curpMadre');
+    if (cm && cm.value && !validarCurp(cm, 'errCurpMadre')) valido = false;
+
+    // CURP padre (opcional)
+    const cp2 = document.getElementById('curpPadre');
+    if (cp2 && cp2.value && !validarCurp(cp2, 'errCurpPadre')) valido = false;
+
+    // CURP tutor (opcional)
+    const ct = document.getElementById('curpTutor');
+    if (ct && ct.value && !validarCurp(ct, 'errCurpTutor')) valido = false;
+
+    if (!valido) {
+        e.preventDefault();
+        // Scroll al primer error
+        const primerError = document.querySelector('.invalid');
+        if (primerError) primerError.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+});
+</script>
+</body>
+</html>

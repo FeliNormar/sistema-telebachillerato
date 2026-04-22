@@ -1,0 +1,193 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <title>TEBA – Estadísticas</title>
+    <script th:src="@{/js/chart.min.js}"></script>
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: 'Segoe UI', sans-serif; background: #f0f4f9; color: #222; }
+        nav { background: #7a1535; color: #fff; padding: 0 16px 0 0;
+              display: flex; align-items: center; height: 60px;
+              justify-content: space-between; box-shadow: 0 2px 8px rgba(0,0,0,.3); }
+        .nav-logo { height:60px;width:60px;background:#111;display:flex;
+                    align-items:center;justify-content:center;flex-shrink:0;margin-right:12px; }
+        .nav-logo img { height:52px;width:52px;object-fit:contain; }
+        .nav-brand { font-weight: 800; font-size: 1rem; }
+        .btn-nav { background: rgba(255,255,255,.15); border: 1px solid rgba(255,255,255,.3);
+                   color: #fff; padding: 6px 14px; border-radius: 6px;
+                   text-decoration: none; font-size: .85rem; }
+        .container { max-width: 1000px; margin: 0 auto; padding: 28px 16px 60px; }
+        .section { background: #fff; border-radius: 10px; margin-bottom: 28px;
+                   box-shadow: 0 2px 8px rgba(0,0,0,.07); overflow: hidden; }
+        .section-header { background: #7a1535; color: #fff; padding: 12px 20px;
+                          font-size: .95rem; font-weight: 700; }
+        .section-body { padding: 24px; }
+        .chart-wrap { position: relative; max-width: 520px; margin: 0 auto; }
+        .excel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+                      gap: 12px; }
+        .excel-card { background: #f9f0f3; border-radius: 8px; padding: 16px;
+                      text-align: center; border: 1.5px solid #e8c4cf; }
+        .excel-card .sem { font-size: 1.4rem; font-weight: 800; color: #7a1535; }
+        .excel-card .lbl { font-size: .78rem; color: #666; margin-bottom: 10px; }
+        .btn-excel { display: inline-block; background: #1e7e34; color: #fff;
+                     padding: 8px 16px; border-radius: 7px; font-size: .85rem;
+                     font-weight: 700; text-decoration: none; transition: background .2s; }
+        .btn-excel:hover { background: #155724; }
+        .empty { color: #999; font-size: .9rem; text-align: center; padding: 20px; }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+        th { background: #7a1535; color: #fff; padding: 9px 14px;
+             text-align: left; font-size: .82rem; }
+        td { padding: 9px 14px; border-bottom: 1px solid #e8edf5; font-size: .87rem; }
+        tr:last-child td { border-bottom: none; }
+        tr:hover td { background: #fdf5f7; }
+    </style>
+</head>
+<body>
+<nav>
+    <div style="display:flex;align-items:center">
+        <div class="nav-logo">
+            <img th:src="@{/images/logo_teba.png}" alt="TEBAEV"/>
+        </div>
+        <span class="nav-brand">📊 Estadísticas</span>
+    </div>
+    <a th:href="@{/dashboard}" class="btn-nav">← Volver</a>
+</nav>
+
+<div class="container">
+
+    <!-- ── Gráfica lenguas indígenas ─────────────────────────────── -->
+    <div class="section">
+        <div class="section-header">Alumnos que hablan lengua indígena</div>
+        <div class="section-body">
+            <div th:if="${#lists.isEmpty(lenguas)}" class="empty">
+                No hay alumnos con lengua indígena registrada.
+            </div>
+            <div th:unless="${#lists.isEmpty(lenguas)}">
+                <div class="chart-wrap">
+                    <canvas id="chartLenguas"></canvas>
+                </div>
+                <table style="margin-top:24px">
+                    <thead><tr><th>Lengua</th><th>Alumnos</th></tr></thead>
+                    <tbody>
+                    <tr th:each="r : ${lenguas}">
+                        <td th:text="${r[0]}"></td>
+                        <td th:text="${r[1]}"></td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Exportar Excel por semestre ───────────────────────────── -->
+    <div class="section">
+        <div class="section-header">📥 Exportar lista de asistencia (Excel)</div>
+        <div class="section-body">
+            <div th:if="${#lists.isEmpty(semestres)}" class="empty">
+                No hay inscripciones registradas aún.
+            </div>
+            <div th:unless="${#lists.isEmpty(semestres)}">
+
+                <!-- Filtro año escolar -->
+                <div style="margin-bottom:18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+                    <label style="font-weight:700;font-size:.85rem;color:#7a1535">Filtrar por año escolar:</label>
+                    <select id="filtroAnio" onchange="actualizarLinks()"
+                            style="padding:7px 12px;border:1.5px solid #ccd5e0;border-radius:7px;font-size:.88rem">
+                        <option value="">— Todos los años —</option>
+                        <option th:each="a : ${anios}" th:value="${a}" th:text="${a}"></option>
+                    </select>
+                    <span style="font-size:.78rem;color:#888">Deja en blanco para exportar todos los alumnos</span>
+                </div>
+
+                <div class="excel-grid">
+                    <div class="excel-card" th:each="sem : ${semestres}">
+                        <div class="sem" th:text="${sem} + '°'"></div>
+                        <div class="lbl">Todos los grupos — orden alfabético</div>
+                        <a th:href="@{/excel/asistencia/{s}(s=${sem})}"
+                           th:data-base="@{/excel/asistencia/{s}(s=${sem})}"
+                           class="btn-excel link-asist-sem" th:data-sem="${sem}">⬇ Asistencia completa</a>
+                        <a th:href="@{/boleta/excel/{s}(s=${sem})}"
+                           class="btn-excel" style="background:#6a1b9a;margin-top:6px">📋 Boleta semestre</a>
+
+                        <div th:with="grupos=${gruposPorSem[sem.toString()]}"
+                             th:if="${grupos != null and !#lists.isEmpty(grupos)}"
+                             style="margin-top:10px; display:flex; flex-wrap:wrap; gap:6px; justify-content:center;">
+                            <a th:each="gpo : ${grupos}"
+                               th:href="@{/excel/asistencia/{s}/{g}(s=${sem},g=${gpo})}"
+                               th:data-base="@{/excel/asistencia/{s}/{g}(s=${sem},g=${gpo})}"
+                               class="btn-excel link-asist-gpo"
+                               style="background:#7a1535; font-size:.78rem; padding:5px 10px;"
+                               th:text="'Asist. Grupo ' + ${gpo}"></a>
+                            <a th:each="gpo : ${grupos}"
+                               th:href="@{/boleta/excel/{s}/{g}(s=${sem},g=${gpo})}"
+                               class="btn-excel"
+                               style="background:#6a1b9a; font-size:.78rem; padding:5px 10px;"
+                               th:text="'Boleta Grupo ' + ${gpo}"></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Configuración de criterios ────────────────────────────── -->
+    <div class="section">
+        <div class="section-header">⚙️ Criterios de evaluación</div>
+        <div class="section-body" style="text-align:center;padding:20px">
+            <p style="color:#555;margin-bottom:14px;font-size:.9rem">
+                Configura los porcentajes de evaluación (examen, tareas, asistencias, etc.)
+                que se aplican al calcular la calificación final de cada alumno.
+            </p>
+            <a th:href="@{/criterios}" class="btn-excel" style="background:#0d3b72">⚙️ Editar criterios</a>
+        </div>
+    </div>
+
+</div>
+
+<!-- Datos para Chart.js inyectados desde Thymeleaf -->
+<script th:if="${!#lists.isEmpty(lenguas)}" th:inline="javascript">
+/*<![CDATA[*/
+const _labels  = /*[[${lenguas.![#strings.toString(#root[0])]}]]*/ [];
+const _valores = /*[[${lenguas.![#strings.toString(#root[1])]}]]*/ [];
+new Chart(document.getElementById('chartLenguas'), {
+    type: 'bar',
+    data: {
+        labels: _labels,
+        datasets: [{
+            label: 'Alumnos',
+            data: _valores.map(Number),
+            backgroundColor: ['#7a1535','#c4973a','#b54a6e','#8d1a3a','#e8b84b','#9b1c4a','#d4a843','#6b1230'],
+            borderRadius: 6
+        }]
+    },
+    options: {
+        responsive: true,
+        plugins: {
+            legend: { display: false },
+            title: { display: true, text: 'Lenguas indígenas habladas por alumnos', font: { size: 14 } }
+        },
+        scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
+    }
+});
+/*]]>*/
+</script>
+<script>
+function actualizarLinks() {
+    const anio = document.getElementById('filtroAnio').value;
+    // Links de asistencia por semestre completo
+    document.querySelectorAll('.link-asist-sem').forEach(function(a) {
+        const base = a.getAttribute('data-base');
+        a.href = anio ? base + '?anio=' + encodeURIComponent(anio) : base;
+    });
+    // Links de asistencia por grupo
+    document.querySelectorAll('.link-asist-gpo').forEach(function(a) {
+        const base = a.getAttribute('data-base');
+        a.href = anio ? base + '?anio=' + encodeURIComponent(anio) : base;
+    });
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,126 @@
+================================================================
+  SISTEMA DE INSCRIPCIONES - TELEBACHILLERATO NUEVO IXCATLAN
+  Clave: 30ETH0473K | Playa Vicente, Veracruz
+  Desarrollado por: Felipe Norberto Marcelino
+  Ing. en Sistemas Computacionales
+  Version 1.0 - 2026
+================================================================
+
+
+REQUISITOS
+----------
+- Windows 10 o Windows 11 (64 bits)
+- Microsoft Edge (viene preinstalado en Windows 10/11)
+- No se requiere instalar Java ni ningun otro programa
+
+
+INSTALACION
+-----------
+1. Conecta la USB a la computadora
+
+2. Copia la carpeta "TEBA-Inscripciones" de la USB
+   al disco duro de la PC, por ejemplo:
+   C:\TEBA-Inscripciones
+
+   IMPORTANTE: No ejecutes el programa directamente
+   desde la USB. Copialo primero al disco duro.
+
+3. Abre la carpeta C:\TEBA-Inscripciones
+
+4. Verifica que contiene los siguientes archivos:
+   - TEBA Inscripciones.exe   (el programa principal)
+   - app\                     (archivos del sistema)
+   - runtime\                 (Java incluido)
+   - data\                    (base de datos)
+
+
+EJECUCION
+---------
+1. Abre la carpeta C:\TEBA-Inscripciones
+
+2. Haz doble clic en "TEBA Inscripciones.exe"
+
+3. Espera aproximadamente 15-20 segundos mientras
+   el sistema inicia. Se abrira automaticamente
+   una ventana del navegador con el sistema.
+
+4. Inicia sesion con las siguientes credenciales:
+
+   Usuario:    admin
+   Contrasena: teba2024
+
+   o bien:
+
+   Usuario:    secretaria
+   Contrasena: teba2024
+
+
+USO EN RED (varias computadoras al mismo tiempo)
+------------------------------------------------
+Solo se instala en UNA computadora (el servidor).
+Las demas solo necesitan un navegador.
+
+1. Ejecuta el programa en la PC principal (servidor)
+
+2. Busca la IP de esa PC:
+   - Presiona Windows + R
+   - Escribe "cmd" y presiona Enter
+   - Escribe "ipconfig" y presiona Enter
+   - Busca "Direccion IPv4" (ejemplo: 192.168.1.5)
+
+3. En las otras computadoras o celulares, abre
+   el navegador y escribe:
+   http://192.168.1.5:8080
+   (cambia la IP por la que encontraste)
+
+4. Todos los dispositivos deben estar conectados
+   a la misma red WiFi o red local.
+
+NOTA: Si los otros dispositivos no pueden conectarse,
+es posible que el firewall de Windows este bloqueando
+el acceso. Consulta el Manual de Usuario seccion 12
+para solucionarlo.
+
+
+RESPALDO DE DATOS
+-----------------
+Se recomienda hacer respaldo periodicamente:
+
+1. Inicia sesion como administrador
+2. Ve a "Usuarios" (esquina superior derecha)
+3. Haz clic en el boton "Respaldar BD"
+4. Guarda el archivo descargado en USB o Drive
+
+Para restaurar un respaldo:
+1. Cierra el programa
+2. Ve a la carpeta C:\TEBA-Inscripciones\data\
+3. Reemplaza el archivo "teba_db.mv.db" con
+   el archivo del respaldo (renombralo igual)
+4. Vuelve a ejecutar el programa
+
+
+SOLUCION DE PROBLEMAS
+---------------------
+El programa no abre o se cierra solo:
+- Verifica que copiaste la carpeta completa
+  (no solo el .exe)
+- Asegurate de ejecutarlo desde el disco duro,
+  no desde la USB
+
+La ventana del navegador no se abre:
+- Espera 30 segundos y abre el navegador manualmente
+- Escribe en la barra de direcciones: localhost:8080
+
+El puerto 8080 esta ocupado:
+- Cierra otras instancias del programa
+- Abre el Administrador de tareas (Ctrl+Shift+Esc)
+- Busca procesos "javaw.exe" y terminaos
+- Vuelve a ejecutar el programa
+
+
+================================================================
+  Para soporte tecnico contactar a:
+  Felipe Norberto Marcelino
+  Ing. en Sistemas Computacionales
+  (c) 2026 - Todos los derechos reservados
+================================================================

@@ -1,0 +1,266 @@
+﻿<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <link rel="icon" type="image/x-icon" th:href="@{/favicon.ico}"/>
+    <title>TEBA – Gestión de Usuarios</title>
+    <link rel="stylesheet" th:href="@{/css/teba.css}"/>
+    <style>
+        .badge-admin { background:#f5e6ea;color:#7a1535;padding:2px 10px;border-radius:12px;font-weight:700;font-size:.8rem; }
+        .badge-user  { background:#e3f0ff;color:#1565c0;padding:2px 10px;border-radius:12px;font-weight:700;font-size:.8rem; }
+        .badge-off   { background:#f5f5f5;color:#999;padding:2px 10px;border-radius:12px;font-size:.8rem; }
+        .modal-bg { display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center; }
+        .modal-bg.open { display:flex; }
+        .modal { background:#fff;border-radius:12px;padding:28px;width:100%;max-width:440px;box-shadow:0 8px 32px rgba(0,0,0,.2); }
+        .modal h3 { font-size:1rem;color:#7a1535;margin-bottom:18px; }
+        .form-group { margin-bottom:14px; }
+        .form-group label { display:block;font-size:.78rem;font-weight:700;color:#444;margin-bottom:4px;text-transform:uppercase; }
+        .form-group input, .form-group select {
+            width:100%;padding:8px 12px;border:1.5px solid #ccd5e0;
+            border-radius:7px;font-size:.88rem;outline:none;
+        }
+        .form-group input:focus, .form-group select:focus { border-color:#9b1c4a; }
+        .modal-actions { display:flex;gap:10px;justify-content:flex-end;margin-top:20px; }
+    </style>
+</head>
+<body>
+<nav>
+    <div style="display:flex;align-items:center">
+        <div class="nav-logo">
+            <img th:src="@{/images/logo_teba.png}" alt="TEBAEV"/>
+        </div>
+        <div class="nav-brand">
+            Telebachillerato Nuevo Ixcatlán
+            <small>Gestión de Usuarios</small>
+        </div>
+    </div>
+    <div class="nav-right">
+        <a th:href="@{/dashboard}" class="btn-nav">← Dashboard</a>
+    </div>
+</nav>
+
+<div class="container-sm">
+
+    <div th:if="${exito}" class="alert alert-success" th:text="${exito}"></div>
+    <div th:if="${error}"  class="alert alert-error"   th:text="${error}"></div>
+
+    <!-- Lista de usuarios -->
+    <div class="section">
+        <div class="section-header" style="display:flex;justify-content:space-between;align-items:center">
+            <span>Usuarios del sistema</span>
+            <div style="display:flex;gap:8px">
+                <a th:href="@{/usuarios/backup/bd}" class="btn-nav"
+                   style="background:#c4973a;border-color:#a67c2e"
+                   title="Descarga el archivo de base de datos para guardar en USB o Drive">
+                    💾 Respaldar BD
+                </a>
+                <button onclick="abrirModal('modalCrear')" class="btn-nav">+ Nuevo usuario</button>
+            </div>
+        </div>
+        <div class="section-body" style="padding:0">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Usuario</th>
+                        <th>Nombre completo</th>
+                        <th>Cargo</th>
+                        <th>Rol</th>
+                        <th>Estado</th>
+                        <th>Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                <tr th:each="u : ${usuarios}">
+                    <td>
+                        <span th:text="${u.username}"></span>
+                        <span th:if="${#strings.equalsIgnoreCase(u.username,'eliuth')}"
+                              title="Usuario maestro — protegido"
+                              style="margin-left:4px;font-size:.85rem">🔒</span>
+                    </td>
+                    <td th:text="${u.nombreCompleto ?: '-'}"></td>
+                    <td th:text="${u.cargo ?: '-'}"></td>
+                    <td>
+                        <span th:class="${u.rol == 'ADMIN' ? 'badge-admin' : 'badge-user'}"
+                              th:text="${u.rol}"></span>
+                    </td>
+                    <td>
+                        <span th:class="${u.activo ? 'badge-admin' : 'badge-off'}"
+                              th:text="${u.activo ? 'Activo' : 'Inactivo'}"></span>
+                    </td>
+                    <td style="display:flex;gap:6px;flex-wrap:wrap">
+                        <!-- Usuario maestro: solo lectura -->
+                        <span th:if="${#strings.equalsIgnoreCase(u.username,'eliuth')}"
+                              style="font-size:.78rem;color:#999;font-style:italic;padding:4px 6px">
+                            🔒 Protegido
+                        </span>
+                        <!-- Usuarios normales: acciones completas -->
+                        <th:block th:unless="${#strings.equalsIgnoreCase(u.username,'eliuth')}">
+                            <button class="btn-nav btn-pass"
+                                    th:data-id="${u.id}"
+                                    style="font-size:.75rem;padding:4px 10px">
+                                🔑 Contraseña
+                            </button>
+                            <button class="btn-nav btn-perfil"
+                                    th:data-id="${u.id}"
+                                    th:data-nombre="${u.nombreCompleto}"
+                                    th:data-cargo="${u.cargo}"
+                                    th:data-rol="${u.rol}"
+                                    style="font-size:.75rem;padding:4px 10px">
+                                ✏️ Editar
+                            </button>
+                            <form th:action="@{/usuarios/{id}/toggle(id=${u.id})}" method="post" style="display:inline">
+                                <button type="submit" class="btn-nav"
+                                        style="font-size:.75rem;padding:4px 10px"
+                                        th:text="${u.activo ? '🚫 Desactivar' : '✅ Activar'}"></button>
+                            </form>
+                            <form th:action="@{/usuarios/{id}/eliminar(id=${u.id})}" method="post"
+                                  style="display:inline"
+                                  onsubmit="return confirm('¿Eliminar este usuario?')">
+                                <button type="submit" class="btn-danger" style="font-size:.75rem;padding:4px 10px">
+                                    🗑 Eliminar
+                                </button>
+                            </form>
+                        </th:block>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Nota de respaldo -->
+    <div class="section" style="margin-top:16px">
+        <div class="section-header">💾 Cómo respaldar tus datos</div>
+        <div class="section-body" style="font-size:.88rem;color:#444;line-height:1.7">
+            <p><strong>Opción 1 — USB:</strong> Haz clic en "Respaldar BD", guarda el archivo <code>.mv.db</code> en tu USB.
+               Para restaurar, copia ese archivo a la carpeta <code>data/</code> del sistema y renómbralo <code>teba_db.mv.db</code>.</p>
+            <p style="margin-top:8px"><strong>Opción 2 — Google Drive:</strong> Descarga el respaldo y súbelo manualmente a Drive.
+               También puedes instalar Drive para escritorio y apuntar la carpeta <code>data/</code> a una carpeta sincronizada.</p>
+            <p style="margin-top:8px"><strong>Respaldo automático recomendado:</strong> Copia la carpeta <code>data/</code> completa
+               a tu USB o Drive cada semana. Contiene todo: inscripciones, calificaciones y usuarios.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Crear usuario -->
+<div class="modal-bg" id="modalCrear">
+    <div class="modal">
+        <h3>➕ Nuevo usuario</h3>
+        <form th:action="@{/usuarios/crear}" method="post">
+            <div class="form-group">
+                <label>Usuario (login)</label>
+                <input type="text" name="username" required placeholder="ej. jperez" style="text-transform:lowercase"/>
+            </div>
+            <div class="form-group">
+                <label>Contraseña</label>
+                <input type="password" name="password" required minlength="6" placeholder="Mínimo 6 caracteres"/>
+            </div>
+            <div class="form-group">
+                <label>Nombre completo</label>
+                <input type="text" name="nombreCompleto" placeholder="Juan Pérez García"/>
+            </div>
+            <div class="form-group">
+                <label>Cargo</label>
+                <input type="text" name="cargo" placeholder="Docente, Director, Secretaria…"/>
+            </div>
+            <div class="form-group">
+                <label>Rol</label>
+                <select name="rol">
+                    <option value="USER">Usuario (secretaria/docente)</option>
+                    <option value="ADMIN">Administrador</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" onclick="cerrarModal('modalCrear')" class="btn-secondary">Cancelar</button>
+                <button type="submit" class="btn-primary">Crear usuario</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Cambiar contraseña -->
+<div class="modal-bg" id="modalPass">
+    <div class="modal">
+        <h3>🔑 Cambiar contraseña</h3>
+        <form id="formPass" method="post">
+            <div class="form-group">
+                <label>Contraseña actual</label>
+                <input type="password" name="passwordActual" required/>
+            </div>
+            <div class="form-group">
+                <label>Nueva contraseña</label>
+                <input type="password" name="passwordNuevo" required minlength="6"/>
+            </div>
+            <div class="form-group">
+                <label>Confirmar nueva contraseña</label>
+                <input type="password" name="passwordConfirm" required minlength="6"/>
+            </div>
+            <div class="modal-actions">
+                <button type="button" onclick="cerrarModal('modalPass')" class="btn-secondary">Cancelar</button>
+                <button type="submit" class="btn-primary">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Editar perfil -->
+<div class="modal-bg" id="modalPerfil">
+    <div class="modal">
+        <h3>✏️ Editar perfil</h3>
+        <form id="formPerfil" method="post">
+            <div class="form-group">
+                <label>Nombre completo</label>
+                <input type="text" name="nombreCompleto" id="perfilNombre"/>
+            </div>
+            <div class="form-group">
+                <label>Cargo</label>
+                <input type="text" name="cargo" id="perfilCargo"/>
+            </div>
+            <div class="form-group">
+                <label>Rol</label>
+                <select name="rol" id="perfilRol">
+                    <option value="USER">Usuario</option>
+                    <option value="ADMIN">Administrador</option>
+                </select>
+            </div>
+            <div class="modal-actions">
+                <button type="button" onclick="cerrarModal('modalPerfil')" class="btn-secondary">Cancelar</button>
+                <button type="submit" class="btn-primary">Guardar</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function abrirModal(id) { document.getElementById(id).classList.add('open'); }
+function cerrarModal(id) { document.getElementById(id).classList.remove('open'); }
+
+// Botones contraseña
+document.querySelectorAll('.btn-pass').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        document.getElementById('formPass').action = '/usuarios/' + btn.dataset.id + '/password';
+        abrirModal('modalPass');
+    });
+});
+
+// Botones editar perfil
+document.querySelectorAll('.btn-perfil').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+        document.getElementById('formPerfil').action = '/usuarios/' + btn.dataset.id + '/perfil';
+        document.getElementById('perfilNombre').value = btn.dataset.nombre !== 'null' ? btn.dataset.nombre : '';
+        document.getElementById('perfilCargo').value  = btn.dataset.cargo  !== 'null' ? btn.dataset.cargo  : '';
+        document.getElementById('perfilRol').value    = btn.dataset.rol;
+        abrirModal('modalPerfil');
+    });
+});
+
+// Cerrar modal al hacer clic fuera
+document.querySelectorAll('.modal-bg').forEach(function(bg) {
+    bg.addEventListener('click', function(e) {
+        if (e.target === bg) bg.classList.remove('open');
+    });
+});
+</script>
+</body>
+</html>
